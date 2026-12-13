@@ -258,8 +258,8 @@ function setLang(code) {
 document.querySelectorAll('#lang button').forEach(b => b.addEventListener('click', () => {
   setLang(b.dataset.lang); bounce(b, 'wiggle'); beep(660, .12, 'triangle');
 }));
-const saved = localStorage.getItem('lang'), nav = navigator.language.slice(0, 2);
-setLang(T[saved] ? saved : T[nav] ? nav : 'de');
+const saved = localStorage.getItem('lang');
+setLang(T[saved] ? saved : 'de');
 
 // Living page: staggered pop-ins, drifting clouds
 document.querySelectorAll('.box').forEach((b, i) => b.style.setProperty('--i', i));
