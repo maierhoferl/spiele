@@ -34,6 +34,16 @@
   }
 
   header { display: flex; flex-direction: column; align-items: center; margin: 8px 0 28px; }
+  header, main { position: relative; z-index: 2; }
+  #lang { position: absolute; z-index: 6; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); display: flex; gap: 8px; }
+  #lang button {
+    width: 48px; height: 48px; border: 3px solid var(--ink); border-radius: 50%; background: #fff; padding: 0;
+    font-size: 26px; line-height: 1; cursor: pointer; box-shadow: 0 4px 0 var(--ink); opacity: .6;
+    transition: transform .2s cubic-bezier(.3,1.6,.5,1), opacity .2s;
+  }
+  #lang button[aria-pressed="true"] { opacity: 1; transform: scale(1.15); background: var(--sun); }
+  #logo { animation: float 3s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-10px) rotate(4deg); } }
   #logo { width: 112px; height: 112px; border: 0; padding: 0; background: none; cursor: pointer; filter: drop-shadow(0 6px 0 rgba(27,26,58,.35)); }
   #logo img { width: 100%; height: 100%; border-radius: 28px; display: block; }
   h1 {
@@ -45,6 +55,8 @@
   h1.rainbow { animation: rainbow 1.2s linear infinite; }
   @keyframes rainbow { to { filter: hue-rotate(360deg); } }
   h1.rainbow { color: var(--sun); }
+  h1 .ch { display: inline-block; animation: wave 2.2s ease-in-out infinite; animation-delay: calc(var(--i) * .08s); }
+  @keyframes wave { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-14px) rotate(-6deg) scale(1.12); } }
 
   main { display: grid; gap: 24px; max-width: 1100px; margin: 0 auto; grid-template-columns: 1fr; }
   @media (min-width: 760px) { main { grid-template-columns: 1fr 1fr; } .others { grid-column: 1 / -1; } }
@@ -52,7 +64,11 @@
   .box {
     position: relative; background: var(--c); border: 4px solid var(--ink); border-radius: 32px;
     padding: 18px 18px 22px; box-shadow: 0 8px 0 var(--ink);
+    animation: popin .7s cubic-bezier(.3,1.6,.5,1) backwards; animation-delay: calc(var(--i) * .15s);
   }
+  @keyframes popin { from { transform: scale(.3) rotate(-8deg); opacity: 0; } }
+  .badge svg { animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.12) rotate(12deg); } }
   .lorenz { --c: var(--lorenz); }
   .adrian { --c: var(--adrian); }
   .others { --c: var(--grape); }
@@ -72,6 +88,9 @@
   }
 
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px 12px; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  li { animation: popin .6s cubic-bezier(.3,1.6,.5,1) backwards, bob 3s ease-in-out infinite;
+       animation-delay: calc(.3s + var(--i) * .1s), calc(var(--i) * -.7s); }
+  @keyframes bob { 50% { transform: translateY(-7px) rotate(1.5deg); } }
   .tile { display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none; color: #fff; text-align: center; }
   .tile .icon {
     width: 104px; height: 104px; border-radius: 26px; border: 4px solid var(--ink); background: #fff;
@@ -89,6 +108,17 @@
   .tile .chflag { background: linear-gradient(#fff,#fff) center/62% 19% no-repeat, linear-gradient(#fff,#fff) center/19% 62% no-repeat, #d52b1e; }
   .tile .emoji { font-size: 60px; line-height: 96px; text-align: center; background: var(--sun); }
   .pixel { image-rendering: pixelated; }
+  .tile .icon.boing { animation: boing .4s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes boing { 0% { transform: scale(1); } 30% { transform: scale(1.25, .75); } 60% { transform: scale(.85, 1.2) rotate(8deg); } 100% { transform: scale(1.1); } }
+
+  .cloud { position: fixed; z-index: 0; width: 120px; height: 40px; background: #fff; border-radius: 40px; opacity: .85; pointer-events: none; animation: drift linear infinite; }
+  .cloud::before, .cloud::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
+  .cloud::before { width: 54px; height: 54px; left: 16px; top: -28px; }
+  .cloud::after { width: 70px; height: 70px; left: 46px; top: -40px; }
+  @keyframes drift { from { transform: translateX(-200px) scale(var(--s)); } to { transform: translateX(calc(100vw + 200px)) scale(var(--s)); } }
+  .balloon { position: fixed; bottom: -120px; z-index: 4; font-size: 64px; border: 0; padding: 0; background: none; cursor: pointer; animation: rise linear forwards; }
+  @keyframes rise { 25% { margin-left: 30px; } 50% { margin-left: -20px; } 75% { margin-left: 25px; } to { transform: translateY(calc(-100vh - 240px)); } }
+  .spark { position: fixed; top: 0; left: 0; z-index: 20; pointer-events: none; font-size: 26px; }
 
   .wiggle { animation: wiggle .5s; }
   @keyframes wiggle { 25% { transform: rotate(-14deg) scale(1.1); } 50% { transform: rotate(10deg) scale(1.15); } 75% { transform: rotate(-6deg); } }
@@ -112,19 +142,24 @@
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
-    .flake { display: none; }
+    .flake, .cloud, .balloon { display: none; }
   }
 </style>
 </head>
 <body>
+  <nav id="lang">
+    <button data-lang="de" aria-label="Deutsch">🇩🇪</button>
+    <button data-lang="fr" aria-label="Français">🇫🇷</button>
+    <button data-lang="en" aria-label="English">🇬🇧</button>
+  </nav>
   <header>
     <button id="logo" aria-label="Sternchen"><img src="icon.svg" alt=""></button>
-    <h1 id="title">Unsere Spielewelt</h1>
+    <h1 id="title"></h1>
   </header>
 
   <main>
     <section class="box lorenz">
-      <h2><button class="badge" data-kid="Lorenz" aria-label="Lorenz"><svg viewBox="-60 -60 120 120"><path d="M0-52 15-17 52-15 23 9 33 46 0 25-33 46-23 9-52-15-15-17Z" fill="var(--sun)" stroke="var(--ink)" stroke-width="8" stroke-linejoin="round"/></svg><span>L</span></button>Von Lorenz</h2>
+      <h2><button class="badge" data-kid="Lorenz" aria-label="Lorenz"><svg viewBox="-60 -60 120 120"><path d="M0-52 15-17 52-15 23 9 33 46 0 25-33 46-23 9-52-15-15-17Z" fill="var(--sun)" stroke="var(--ink)" stroke-width="8" stroke-linejoin="round"/></svg><span>L</span></button><span data-t="lorenz">Von Lorenz</span></h2>
       <ul>
         <li><a class="tile" href="https://maierhoferl.github.io/lorenz_welt/"><span class="icon chflag"></span><b>Lorenz' Welt</b></a></li>
         <li><a class="tile" href="https://maierhoferl.github.io/LorenzMinen/"><span class="icon emoji">⛏️</span><b>LorenzMinen</b></a></li>
@@ -132,7 +167,7 @@
     </section>
 
     <section class="box adrian">
-      <h2><button class="badge" data-kid="Adrian" aria-label="Adrian"><svg viewBox="-60 -60 120 120"><path d="M0-52 15-17 52-15 23 9 33 46 0 25-33 46-23 9-52-15-15-17Z" fill="var(--sun)" stroke="var(--ink)" stroke-width="8" stroke-linejoin="round"/></svg><span>A</span></button>Von Adrian</h2>
+      <h2><button class="badge" data-kid="Adrian" aria-label="Adrian"><svg viewBox="-60 -60 120 120"><path d="M0-52 15-17 52-15 23 9 33 46 0 25-33 46-23 9-52-15-15-17Z" fill="var(--sun)" stroke="var(--ink)" stroke-width="8" stroke-linejoin="round"/></svg><span>A</span></button><span data-t="adrian">Von Adrian</span></h2>
       <ul>
         <li><a class="tile" href="https://adrians-grosse-welt.pages.dev/"><img class="icon pixel" src="https://adrians-grosse-welt.pages.dev/icon-180.png" alt=""><b>Adrians Grosse Welt</b></a></li>
         <li><a class="tile" href="https://maierhoferl.github.io/adrians-restaurant/"><span class="icon emoji">🍽️</span><b>Adrians Restaurant</b></a></li>
@@ -141,7 +176,7 @@
     </section>
 
     <section class="box others">
-      <h2>Noch mehr Spiele</h2>
+      <h2 data-t="more">Noch mehr Spiele</h2>
       <ul>
         <!-- ponytail: App Store link; iOS shows "Öffnen" there if installed. Direct app launch needs a URL scheme/universal link in the app -->
         <li><a class="tile" href="https://apps.apple.com/app/id6758241652"><img class="icon" src="https://lorenzmaierhofer.com/grimasso/favicon.png" alt=""><b>Grimasso</b></a></li>
@@ -191,6 +226,100 @@ function confetti(x = innerWidth / 2, y = innerHeight / 3) {
   }
 }
 
+// Languages: DE / FR / EN, remembered on this device
+const T = {
+  de: { title: 'Unsere Spielewelt', lorenz: 'Von Lorenz', adrian: 'Von Adrian', more: 'Noch mehr Spiele',
+        magic: 'Du hast den Zauberstern gefunden! ✨', allStars: 'Alle 3 Sterne gefunden! ⭐⭐⭐',
+        star: n => `Stern ${n} von 3!`, pop: n => `Plopp! 🎈 ${n}`, popBig: n => `${n} Ballons! Super! 🎉`,
+        secret: 'Geheimer Stern', balloon: 'Ballon',
+        says: { Lorenz: ['Hallo, ich bin Lorenz!', 'Spiel mein Spiel!', 'Grüezi!', 'Los geht\'s!', 'Hihi, das kitzelt!'],
+                Adrian: ['Hallo, ich bin Adrian!', 'Hunger? Ab ins Restaurant!', 'Juhuu!', 'Noch einmal!', 'Hihi, das kitzelt!'] } },
+  fr: { title: 'Notre monde de jeux', lorenz: 'De Lorenz', adrian: 'D\'Adrian', more: 'Encore plus de jeux',
+        magic: 'Tu as trouvé l\'étoile magique ! ✨', allStars: 'Les 3 étoiles trouvées ! ⭐⭐⭐',
+        star: n => `Étoile ${n} sur 3 !`, pop: n => `Pop ! 🎈 ${n}`, popBig: n => `${n} ballons ! Génial ! 🎉`,
+        secret: 'Étoile secrète', balloon: 'Ballon',
+        says: { Lorenz: ['Salut, je suis Lorenz !', 'Joue à mon jeu !', 'Grüezi !', 'C\'est parti !', 'Hihi, ça chatouille !'],
+                Adrian: ['Salut, je suis Adrian !', 'Faim ? Vite au restaurant !', 'Youpi !', 'Encore une fois !', 'Hihi, ça chatouille !'] } },
+  en: { title: 'Our Game World', lorenz: 'By Lorenz', adrian: 'By Adrian', more: 'Even More Games',
+        magic: 'You found the magic star! ✨', allStars: 'All 3 stars found! ⭐⭐⭐',
+        star: n => `Star ${n} of 3!`, pop: n => `Pop! 🎈 ${n}`, popBig: n => `${n} balloons! Awesome! 🎉`,
+        secret: 'Secret star', balloon: 'Balloon',
+        says: { Lorenz: ['Hi, I\'m Lorenz!', 'Play my game!', 'Grüezi!', 'Let\'s go!', 'Hehe, that tickles!'],
+                Adrian: ['Hi, I\'m Adrian!', 'Hungry? Off to the restaurant!', 'Yay!', 'Again!', 'Hehe, that tickles!'] } }
+};
+let L;
+function setLang(code) {
+  L = T[code]; localStorage.setItem('lang', code);
+  document.documentElement.lang = code; document.title = L.title;
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = L[el.dataset.t]);
+  document.getElementById('title').innerHTML = [...L.title].map((c, i) => c === ' ' ? ' ' : `<span class="ch" style="--i:${i}">${c}</span>`).join('');
+  document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === code));
+}
+document.querySelectorAll('#lang button').forEach(b => b.addEventListener('click', () => {
+  setLang(b.dataset.lang); bounce(b, 'wiggle'); beep(660, .12, 'triangle');
+}));
+const saved = localStorage.getItem('lang'), nav = navigator.language.slice(0, 2);
+setLang(T[saved] ? saved : T[nav] ? nav : 'de');
+
+// Living page: staggered pop-ins, drifting clouds
+document.querySelectorAll('.box').forEach((b, i) => b.style.setProperty('--i', i));
+document.querySelectorAll('li').forEach((l, i) => l.style.setProperty('--i', i));
+for (let i = 0; i < 5; i++) {
+  const c = document.createElement('div');
+  c.className = 'cloud';
+  c.style.cssText = `top:${rnd(4, 85)}vh;--s:${rnd(.6, 1.4)};animation-duration:${rnd(35, 70)}s;animation-delay:${-rnd(0, 70)}s`;
+  document.body.append(c);
+}
+
+// Tap a game: boing + sound + sparkles, then go
+document.querySelectorAll('.tile').forEach(t => t.addEventListener('click', e => {
+  if (calm || e.metaKey || e.ctrlKey) return;
+  e.preventDefault();
+  const icon = t.querySelector('.icon'), r = icon.getBoundingClientRect();
+  bounce(icon, 'boing'); tune([523, 784, 1047]);
+  sparkle(r.x + r.width / 2, r.y + r.height / 2, 10);
+  setTimeout(() => location.href = t.href, 450);
+}));
+
+// Tap the sky: sparkles fly out
+function sparkle(x, y, n = 6) {
+  if (calm) return;
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('div');
+    s.className = 'spark'; s.textContent = ['✨', '⭐', '💫', '🌟'][i % 4];
+    document.body.append(s);
+    const a = rnd(0, Math.PI * 2), v = rnd(50, 130);
+    s.animate([
+      { transform: `translate(${x - 13}px,${y - 13}px) scale(.3)`, opacity: 1 },
+      { transform: `translate(${x - 13 + Math.cos(a) * v}px,${y - 13 + Math.sin(a) * v}px) scale(1.2) rotate(${rnd(-180, 180)}deg)`, opacity: 0 }
+    ], { duration: rnd(600, 1000), easing: 'cubic-bezier(.2,.8,.4,1)' }).onfinish = () => s.remove();
+  }
+}
+document.addEventListener('pointerdown', e => {
+  if (e.target.closest('a, button')) return;
+  sparkle(e.clientX, e.clientY); beep(rnd(700, 1100), .08, 'sine');
+});
+
+// Balloons float up now and then: pop them!
+let balloons = 0;
+function balloon() {
+  if (calm) return;
+  const b = document.createElement('button');
+  b.className = 'balloon'; b.setAttribute('aria-label', L.balloon);
+  b.textContent = '🎈'; b.style.filter = `hue-rotate(${rnd(0, 360)}deg)`;
+  b.style.left = rnd(5, 85) + 'vw'; b.style.animationDuration = rnd(9, 14) + 's';
+  b.onanimationend = () => b.remove();
+  b.onclick = () => {
+    const r = b.getBoundingClientRect();
+    b.remove(); beep(180, .2, 'sawtooth'); sparkle(r.x + 30, r.y + 30, 8);
+    toast(++balloons % 5 ? L.pop(balloons) : L.popBig(balloons));
+    if (balloons % 5 === 0) confetti(r.x, r.y);
+  };
+  document.body.append(b);
+  setTimeout(balloon, rnd(5000, 11000));
+}
+setTimeout(balloon, 2500);
+
 // Easter egg 1: tap the big star 5 times
 let logoTaps = 0;
 document.getElementById('logo').addEventListener('click', e => {
@@ -199,21 +328,17 @@ document.getElementById('logo').addEventListener('click', e => {
     logoTaps = 0;
     tune([523, 659, 784, 1047]); confetti();
     document.getElementById('title').classList.toggle('rainbow');
-    toast('Du hast den Zauberstern gefunden! ✨');
+    toast(L.magic);
   }
 });
 
 // Easter egg 2: the kids' stars talk
-const SAYS = {
-  Lorenz: ['Hallo, ich bin Lorenz!', 'Spiel mein Spiel!', 'Grüezi!', 'Los geht\'s!', 'Hihi, das kitzelt!'],
-  Adrian: ['Hallo, ich bin Adrian!', 'Hunger? Ab ins Restaurant!', 'Juhuu!', 'Noch einmal!', 'Hihi, das kitzelt!']
-};
 document.querySelectorAll('.badge').forEach(b => b.addEventListener('click', e => {
   e.preventDefault();
   bounce(b, 'spin'); beep(b.dataset.kid === 'Lorenz' ? 440 : 520, .2, 'triangle');
   b.querySelector('.bubble')?.remove();
   const s = document.createElement('div');
-  s.className = 'bubble'; s.textContent = SAYS[b.dataset.kid][Math.floor(Math.random() * 5)];
+  s.className = 'bubble'; s.textContent = L.says[b.dataset.kid][Math.floor(Math.random() * 5)];
   b.append(s); setTimeout(() => s.remove(), 1800);
 }));
 
@@ -223,16 +348,16 @@ let popped = 0;
 function hideStars() {
   for (let i = 0; i < 3; i++) {
     const s = document.createElement('button');
-    s.className = 'secret'; s.innerHTML = STAR; s.setAttribute('aria-label', 'Geheimer Stern');
+    s.className = 'secret'; s.innerHTML = STAR; s.setAttribute('aria-label', L.secret);
     s.style.left = (i % 2 ? rnd(0, 2) : rnd(92, 95)) + 'vw'; s.style.top = rnd(18, 90) + 'vh'; s.style.animationDelay = rnd(0, 2) + 's';
     s.onclick = () => {
       const r = s.getBoundingClientRect();
       s.remove(); beep(600 + popped * 200, .15);
       if (++popped === 3) {
         popped = 0; tune([392, 523, 659, 784, 1047]); confetti(r.x, r.y);
-        toast('Alle 3 Sterne gefunden! ⭐⭐⭐');
+        toast(L.allStars);
         setTimeout(hideStars, 20000);
-      } else toast(`Stern ${popped} von 3!`);
+      } else toast(L.star(popped));
     };
     document.body.append(s);
   }
